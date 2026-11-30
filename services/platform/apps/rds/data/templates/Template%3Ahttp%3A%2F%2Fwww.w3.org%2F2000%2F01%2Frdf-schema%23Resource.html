@@ -300,7 +300,10 @@
     auto-zoom=true
     settings=nostats
     iri='[[this]]'
-    provider-settings='{"filterTypePattern": "?inst a ?instType. ?instType rdfs:subClassOf ?class"}'
+    provider-settings='{
+      "filterTypePattern": "?inst a ?class",
+      "elementInfoQuery": "PREFIX ontodia: <https://ontodia.org/context/v1.json/> CONSTRUCT { ?inst ontodia:type ?class . ?inst ontodia:label ?label . ?inst ?propType ?propValue . } WHERE { { VALUES (?inst) { ${ids} } ?inst a ?class } UNION { VALUES (?inst) { ${ids} } ?inst ${dataLabelProperty} ?label } UNION { VALUES (?inst) { ${ids} } ${propertyConfigurations} FILTER(isLiteral(?propValue)) } }"
+    }'
   ></ontodia>
 [[/inline]]
 
