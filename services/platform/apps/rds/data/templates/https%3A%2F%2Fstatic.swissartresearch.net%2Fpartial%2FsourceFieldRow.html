@@ -11,6 +11,10 @@
           {{/if}}
         {{/each}}
       </div>
+    {{else if referenceUri.value}}
+      <span class="detail-value source-field-link">
+        <rds-copy-popover uri="{{referenceUri.value}}" rds-record="true">{{value.value}}</rds-copy-popover>
+      </span>
     {{else if valueUri.value}}
       <span class="detail-value source-field-link">
         <rds-copy-popover uri="{{valueUri.value}}" rds-record="{{rdsRecord.value}}">{{value.value}}</rds-copy-popover>

@@ -44,6 +44,13 @@
             <div class="resource-layout">
               <main class="resource-main">
                 [[> resource-general]]
+                <semantic-query
+                  query='[[> partial:queryUlan subject=this agentPage=true]]'
+                  template="{{> overview-fields}}"
+                  no-result-template=""
+                >
+                  [[> overviewFieldsTemplate]]
+                </semantic-query>
               </main>
             </div>
           </template>

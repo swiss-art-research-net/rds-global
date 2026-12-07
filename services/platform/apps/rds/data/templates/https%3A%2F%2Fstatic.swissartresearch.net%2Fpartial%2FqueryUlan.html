@@ -8,7 +8,7 @@ PREFIX schema: <http://schema.org/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX xl: <http://www.w3.org/2008/05/skos-xl#>
 
-SELECT ?field ?entry ?order ?valueUri ?rdsRecord ?relationshipLabel ?relationshipGroup
+SELECT ?field ?entry ?order ?referenceUri ?valueUri ?rdsRecord ?relationshipLabel ?relationshipGroup
   (GROUP_CONCAT(DISTINCT ?valueText; separator=" | ") AS ?value)
   (GROUP_CONCAT(DISTINCT STR(?note); separator=" | ") AS ?eventNote)
   (GROUP_CONCAT(DISTINCT ?biographyGender; separator=" | ") AS ?gender)
@@ -17,6 +17,21 @@ SELECT ?field ?entry ?order ?valueUri ?rdsRecord ?relationshipLabel ?relationshi
   (GROUP_CONCAT(DISTINCT STR(?location); separator="|||") AS ?eventPlaces)
   (MIN(?displayOrder) AS ?entryOrder)
 WHERE {
+[[#if agentPage]]
+  FILTER EXISTS {
+    GRAPH <http://vocab.getty.edu/ulan/graph> {
+      ?record foaf:focus <[[subject]]> .
+    }
+  }
+  {
+    GRAPH <http://vocab.getty.edu/ulan/graph> {
+      ?referenceUri foaf:focus <[[subject]]> ;
+        gvp:prefLabelGVP/xl:literalForm ?rawValue .
+    }
+    BIND("Referenced by" AS ?field)
+    BIND(8 AS ?order)
+  }
+[[else]]
   {
     GRAPH <http://vocab.getty.edu/ulan/graph> {
       VALUES (?predicate ?field ?order) {
@@ -93,21 +108,22 @@ WHERE {
     GRAPH <http://vocab.getty.edu/ulan/graph> {
       <[[subject]]> foaf:focus ?rawValue .
     }
-    BIND("Represented entity" AS ?field)
+    BIND("References" AS ?field)
     BIND(true AS ?rdsRecord)
     BIND(8 AS ?order)
   }
+[[/if]]
   UNION
   {
     GRAPH <http://vocab.getty.edu/ulan/graph> {
-      <[[subject]]> foaf:focus/gvp:biographyPreferred ?entry .
+      <[[subject]]> [[#if agentPage]][[else]]foaf:focus/[[/if]]gvp:biographyPreferred ?entry .
       OPTIONAL { ?entry schema:description ?rawValue . }
       OPTIONAL { ?entry schema:birthPlace ?birth . }
       OPTIONAL { ?entry schema:deathPlace ?death . }
     }
     OPTIONAL {
       GRAPH <http://vocab.getty.edu/ulan/graph> {
-        <[[subject]]> foaf:focus/gvp:biographyPreferred ?entry .
+        <[[subject]]> [[#if agentPage]][[else]]foaf:focus/[[/if]]gvp:biographyPreferred ?entry .
         ?entry schema:gender ?genderValue .
       }
       OPTIONAL {
@@ -124,7 +140,7 @@ WHERE {
   UNION
   {
     GRAPH <http://vocab.getty.edu/ulan/graph> {
-      <[[subject]]> foaf:focus/gvp:eventPreferred ?entry .
+      <[[subject]]> [[#if agentPage]][[else]]foaf:focus/[[/if]]gvp:eventPreferred ?entry .
       OPTIONAL { ?entry dct:type ?eventType . }
       OPTIONAL { ?entry rdfs:comment ?note . }
       OPTIONAL { ?entry schema:location ?location . }
@@ -132,7 +148,7 @@ WHERE {
     }
     OPTIONAL {
       GRAPH <http://vocab.getty.edu/ulan/graph> {
-        <[[subject]]> foaf:focus/gvp:eventPreferred ?entry .
+        <[[subject]]> [[#if agentPage]][[else]]foaf:focus/[[/if]]gvp:eventPreferred ?entry .
         ?entry dct:type ?eventType .
       }
       GRAPH <http://vocab.getty.edu/aat/graph> {
@@ -147,7 +163,7 @@ WHERE {
   UNION
   {
     GRAPH <http://vocab.getty.edu/ulan/graph> {
-      <[[subject]]> foaf:focus/gvp:nationalityPreferred ?linkedValue .
+      <[[subject]]> [[#if agentPage]][[else]]foaf:focus/[[/if]]gvp:nationalityPreferred ?linkedValue .
     }
     GRAPH <http://vocab.getty.edu/aat/graph> {
       ?linkedValue gvp:prefLabelGVP/xl:literalForm ?rawValue .
@@ -169,5 +185,5 @@ WHERE {
     ) AS ?valueText
   )
 }
-GROUP BY ?field ?valueUri ?rdsRecord ?order ?entry ?relationshipLabel ?relationshipGroup
+GROUP BY ?field ?referenceUri ?valueUri ?rdsRecord ?order ?entry ?relationshipLabel ?relationshipGroup
 ORDER BY ?order ?entryOrder ?entry ?relationshipLabel ?value
