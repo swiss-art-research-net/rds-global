@@ -234,17 +234,7 @@
       <div class="detail-panel-section">
         <div class="detail-section-title">Source data</div>
         {{#each bindings}}
-          <div class="detail-row">
-            <span class="detail-property">{{field.value}}</span>
-            <rds-text-truncate
-              class="detail-value"
-              lines="3"
-              show-more-label="Show more"
-              show-less-label="Show less"
-            >
-              {{value.value}}
-            </rds-text-truncate>
-          </div>
+          [[> partial:sourceFieldRow]]
         {{/each}}
       </div>
     {{/if}}

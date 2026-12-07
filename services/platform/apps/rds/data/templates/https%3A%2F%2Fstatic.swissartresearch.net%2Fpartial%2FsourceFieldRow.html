@@ -1,0 +1,59 @@
+{{#unless relationshipLabel.value}}
+  <div class="detail-row">
+    <span class="detail-property">{{field.value}}</span>
+    {{#if relationshipGroup.value}}
+      <div class="detail-value source-field-entry source-field-relationships">
+        {{#each ../bindings}}
+          {{#if relationshipLabel.value}}
+            <span class="source-field-link"><span class="source-field-separator">&nbsp;| </span>{{relationshipLabel.value}}:
+              <rds-copy-popover uri="{{valueUri.value}}" rds-record="{{rdsRecord.value}}">{{value.value}}</rds-copy-popover>
+            </span>
+          {{/if}}
+        {{/each}}
+      </div>
+    {{else if valueUri.value}}
+      <span class="detail-value source-field-link">
+        <rds-copy-popover uri="{{valueUri.value}}" rds-record="{{rdsRecord.value}}">{{value.value}}</rds-copy-popover>
+      </span>
+    {{else if entry.value}}
+      <div class="detail-value source-field-entry">
+        {{#ifCond value.value "||" eventNote.value}}
+          <span>{{value.value}}{{#if eventNote.value}}{{#if value.value}} | {{/if}}{{eventNote.value}}{{/if}}</span>
+        {{/ifCond}}
+        {{#if gender.value}}
+          <span>{{#if value.value}}&nbsp;| {{/if}}Gender: {{gender.value}}</span>
+        {{/if}}
+        {{#if birthPlaces.value}}
+          <span class="source-field-link">{{#ifCond value.value "||" gender.value}}&nbsp;| {{/ifCond}}Birth place:
+            {{#each (split birthPlaces.value "|||")}}
+              <rds-copy-popover uri="{{this}}">{{this}}</rds-copy-popover>{{#unless @last}}, {{/unless}}
+            {{/each}}
+          </span>
+        {{/if}}
+        {{#if deathPlaces.value}}
+          <span class="source-field-link">{{#if birthPlaces.value}}&nbsp;| {{else}}{{#ifCond value.value "||" gender.value}}&nbsp;| {{/ifCond}}{{/if}}Death place:
+            {{#each (split deathPlaces.value "|||")}}
+              <rds-copy-popover uri="{{this}}">{{this}}</rds-copy-popover>{{#unless @last}}, {{/unless}}
+            {{/each}}
+          </span>
+        {{/if}}
+        {{#if eventPlaces.value}}
+          <span class="source-field-link">{{#ifCond value.value "||" eventNote.value}}&nbsp;| {{/ifCond}}Place:
+            {{#each (split eventPlaces.value "|||")}}
+              <rds-copy-popover uri="{{this}}">{{this}}</rds-copy-popover>{{#unless @last}}, {{/unless}}
+            {{/each}}
+          </span>
+        {{/if}}
+      </div>
+    {{else}}
+      <rds-text-truncate
+        class="detail-value"
+        lines="3"
+        show-more-label="Show more"
+        show-less-label="Show less"
+      >
+        {{value.value}}
+      </rds-text-truncate>
+    {{/if}}
+  </div>
+{{/unless}}

@@ -1,23 +1,27 @@
 PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX gvp: <http://vocab.getty.edu/ontology#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX schema: <http://schema.org/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX xl: <http://www.w3.org/2008/05/skos-xl#>
 
-SELECT ?field (GROUP_CONCAT(DISTINCT ?valueText; separator=" | ") AS ?value) ?order WHERE {
-  GRAPH <http://vocab.getty.edu/ulan/graph> {
-    <[[subject]]> a ?ulanType .
-    VALUES ?ulanType {
-      gvp:PersonConcept
-      gvp:UnknownPersonConcept
-    }
-  }
-
+SELECT ?field ?entry ?order ?valueUri ?rdsRecord ?relationshipLabel ?relationshipGroup
+  (GROUP_CONCAT(DISTINCT ?valueText; separator=" | ") AS ?value)
+  (GROUP_CONCAT(DISTINCT STR(?note); separator=" | ") AS ?eventNote)
+  (GROUP_CONCAT(DISTINCT ?biographyGender; separator=" | ") AS ?gender)
+  (GROUP_CONCAT(DISTINCT STR(?birth); separator="|||") AS ?birthPlaces)
+  (GROUP_CONCAT(DISTINCT STR(?death); separator="|||") AS ?deathPlaces)
+  (GROUP_CONCAT(DISTINCT STR(?location); separator="|||") AS ?eventPlaces)
+  (MIN(?displayOrder) AS ?entryOrder)
+WHERE {
   {
     GRAPH <http://vocab.getty.edu/ulan/graph> {
       VALUES (?predicate ?field ?order) {
         (dc:identifier "Getty subject ID" 1)
-        (gvp:parentString "Hierarchy" 6)
+        (gvp:parentString "Hierarchy" 5)
       }
       <[[subject]]> ?predicate ?rawValue .
     }
@@ -25,10 +29,17 @@ SELECT ?field (GROUP_CONCAT(DISTINCT ?valueText; separator=" | ") AS ?value) ?or
   UNION
   {
     GRAPH <http://vocab.getty.edu/ulan/graph> {
-      <[[subject]]> foaf:focus/gvp:biographyPreferred/schema:description ?rawValue .
+      <[[subject]]> gvp:agentTypeNonPreferred ?role .
     }
-    BIND("Description" AS ?field)
-    BIND(2 AS ?order)
+    OPTIONAL {
+      GRAPH <http://vocab.getty.edu/aat/graph> {
+        ?role gvp:prefLabelGVP/xl:literalForm ?roleLabel .
+        FILTER(LANGMATCHES(LANG(?roleLabel), "en"))
+      }
+    }
+    BIND(COALESCE(?roleLabel, ?role) AS ?rawValue)
+    BIND("Other roles" AS ?field)
+    BIND(3 AS ?order)
   }
   UNION
   {
@@ -40,7 +51,98 @@ SELECT ?field (GROUP_CONCAT(DISTINCT ?valueText; separator=" | ") AS ?value) ?or
       FILTER(LANGMATCHES(LANG(?rawValue), "en"))
     }
     BIND("Agent type" AS ?field)
-    BIND(3 AS ?order)
+    BIND(2 AS ?order)
+  }
+  UNION
+  {
+    GRAPH <http://vocab.getty.edu/ulan/graph> {
+      <[[subject]]> xl:altLabel/xl:literalForm ?rawValue .
+    }
+    BIND("Alternate names" AS ?field)
+    BIND(4 AS ?order)
+  }
+  UNION
+  {
+    GRAPH <http://vocab.getty.edu/ulan/graph> {
+      <[[subject]]> skos:scopeNote/rdf:value ?rawValue .
+    }
+    BIND("Descriptive note" AS ?field)
+    BIND(6 AS ?order)
+  }
+  UNION
+  {
+    GRAPH <http://vocab.getty.edu/ulan/graph> {
+      <[[subject]]> ?relationship ?relatedRecord .
+      FILTER(isIRI(?relatedRecord))
+      FILTER(STRSTARTS(STR(?relationship), "http://vocab.getty.edu/ontology#ulan"))
+      FILTER(REGEX(STR(?relationship), "#ulan[0-9]+_.+$"))
+      OPTIONAL { ?relatedRecord gvp:prefLabelGVP/xl:literalForm ?relatedLabel . }
+    }
+    VALUES ?isRelationshipGroup { true false }
+    BIND(IF(?isRelationshipGroup, "true", "") AS ?relationshipGroup)
+    BIND(IF(?isRelationshipGroup, "", ?relatedRecord) AS ?rawValue)
+    BIND(IF(?isRelationshipGroup, "", COALESCE(STR(?relatedLabel), STR(?relatedRecord))) AS ?relationshipTargetLabel)
+    BIND(REPLACE(REPLACE(STR(?relationship), "^.*#ulan[0-9]+_", ""), "_", " ") AS ?relationshipType)
+    BIND(IF(?isRelationshipGroup, "", ?relationshipType) AS ?relationshipLabel)
+    BIND(IF(STRSTARTS(STR(?rawValue), "http://vocab.getty.edu/ulan/"), "true", "") AS ?rdsRecord)
+    BIND("Relationships" AS ?field)
+    BIND(7 AS ?order)
+  }
+  UNION
+  {
+    GRAPH <http://vocab.getty.edu/ulan/graph> {
+      <[[subject]]> foaf:focus ?rawValue .
+    }
+    BIND("Represented entity" AS ?field)
+    BIND(true AS ?rdsRecord)
+    BIND(8 AS ?order)
+  }
+  UNION
+  {
+    GRAPH <http://vocab.getty.edu/ulan/graph> {
+      <[[subject]]> foaf:focus/gvp:biographyPreferred ?entry .
+      OPTIONAL { ?entry schema:description ?rawValue . }
+      OPTIONAL { ?entry schema:birthPlace ?birth . }
+      OPTIONAL { ?entry schema:deathPlace ?death . }
+    }
+    OPTIONAL {
+      GRAPH <http://vocab.getty.edu/ulan/graph> {
+        <[[subject]]> foaf:focus/gvp:biographyPreferred ?entry .
+        ?entry schema:gender ?genderValue .
+      }
+      OPTIONAL {
+        GRAPH <http://vocab.getty.edu/aat/graph> {
+          ?genderValue gvp:prefLabelGVP/xl:literalForm ?genderLabel .
+          FILTER(LANGMATCHES(LANG(?genderLabel), "en"))
+        }
+      }
+      BIND(COALESCE(?genderLabel, STR(?genderValue)) AS ?biographyGender)
+    }
+    BIND("Biography" AS ?field)
+    BIND(9 AS ?order)
+  }
+  UNION
+  {
+    GRAPH <http://vocab.getty.edu/ulan/graph> {
+      <[[subject]]> foaf:focus/gvp:eventPreferred ?entry .
+      OPTIONAL { ?entry dct:type ?eventType . }
+      OPTIONAL { ?entry rdfs:comment ?note . }
+      OPTIONAL { ?entry schema:location ?location . }
+      OPTIONAL { ?entry gvp:displayOrder ?displayOrder . }
+    }
+    OPTIONAL {
+      GRAPH <http://vocab.getty.edu/ulan/graph> {
+        <[[subject]]> foaf:focus/gvp:eventPreferred ?entry .
+        ?entry dct:type ?eventType .
+      }
+      GRAPH <http://vocab.getty.edu/aat/graph> {
+        ?eventType gvp:prefLabelGVP/xl:literalForm ?eventTypeLabel .
+        FILTER(LANGMATCHES(LANG(?eventTypeLabel), "en"))
+      }
+    }
+    BIND(COALESCE(?eventTypeLabel, STR(?eventType)) AS ?rawValue)
+    BIND("Event" AS ?field)
+    BIND(11 AS ?order)
   }
   UNION
   {
@@ -52,25 +154,20 @@ SELECT ?field (GROUP_CONCAT(DISTINCT ?valueText; separator=" | ") AS ?value) ?or
       FILTER(LANGMATCHES(LANG(?rawValue), "en"))
     }
     BIND("Nationality / culture" AS ?field)
-    BIND(4 AS ?order)
-  }
-  UNION
-  {
-    GRAPH <http://vocab.getty.edu/ulan/graph> {
-      <[[subject]]> xl:altLabel/xl:literalForm ?rawValue .
-    }
-    BIND("Alternate names" AS ?field)
-    BIND(5 AS ?order)
+    BIND(10 AS ?order)
   }
 
-  BIND(LANG(?rawValue) AS ?language)
+  FILTER(BOUND(?rawValue) || BOUND(?note) || BOUND(?biographyGender) ||
+    BOUND(?birth) || BOUND(?death) || BOUND(?location))
+  BIND(IF(isIRI(?rawValue), STR(?rawValue), "") AS ?valueUri)
+  BIND(IF(isLiteral(?rawValue), LANG(?rawValue), "") AS ?language)
   BIND(
     IF(
       ?field = "Alternate names" && STRLEN(?language) > 0,
       CONCAT(STR(?rawValue), " [", ?language, "]"),
-      STR(?rawValue)
+      STR(COALESCE(?relationshipTargetLabel, ?rawValue))
     ) AS ?valueText
   )
 }
-GROUP BY ?field ?order
-ORDER BY ?order
+GROUP BY ?field ?valueUri ?rdsRecord ?order ?entry ?relationshipLabel ?relationshipGroup
+ORDER BY ?order ?entryOrder ?entry ?relationshipLabel ?value
