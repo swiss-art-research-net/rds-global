@@ -957,7 +957,7 @@ class RdsPanelGraph extends HTMLElement {
   connectedCallback() {
     if (this._initialized) return;
     this._initialized = true;
-    this._expanded = false;
+    this._expanded = true;
     this._records = new Map();
     this._root = this.closest('.detail-panel-graph');
     this._panel = this.closest('.detail-panel');
@@ -1048,7 +1048,6 @@ class RdsPanelGraph extends HTMLElement {
     this._root.hidden = !this._current || this._memberCount <= 1;
     this._root.classList.toggle('is-closed', !this._expanded);
     this._root.querySelector('.detail-panel-graph-toggle').setAttribute('aria-expanded', String(this._expanded));
-    this._root.querySelector('.detail-panel-graph-badges').hidden = this._expanded;
     this._updateBadges();
     this._renderGraphState();
     if (this._current && this._memberCount > 1 && this._expanded) {
