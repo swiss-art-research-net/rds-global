@@ -47,7 +47,7 @@ import asyncio
 import os
 import json
 import re
-from typing import Any, Dict, Optional, List
+from typing import Any, Dict, Optional, List, Tuple
 
 import httpx
 import logging
@@ -868,11 +868,12 @@ async def _reconcile_single(q: Dict[str, Any]):
     )
 
     try:
-        hits = await run_search(
+        hits, exact_match = await run_search(
             query=clean_query,
             datasets=datasets,
             limit=search_limit,
             typeclass_filters=requested_typeclasses or None,
+            lookup=True,
         )
     except Exception as e:
         logger.exception("SEARCH ERROR for query=%s: %s", query_string, e)
@@ -974,16 +975,14 @@ async def _reconcile_single(q: Dict[str, Any]):
         is_reference = 1 if subject == reference else 0
         score_display = round(score * 10) / 10
 
+        # Exact lookups use backend uniqueness; text searches use the score threshold.
         result = {
             "id": subject,
             "name": label,
             "type": types,
             "score": score,
             "scoreDisplay": score_display,
-            "match": (
-                score >= threshold
-                and score > 0
-            ),
+            "match": exact_match if exact_match is not None else score >= threshold and score > 0,
             "dataset": dataset,
             "reference": reference,
             "recordId": record_id,
@@ -1118,7 +1117,7 @@ async def suggest_entity(prefix: str = "", limit: int = 5):
     if not prefix:
         return {"result": []}
 
-    hits = await run_search(query=prefix, datasets=None, limit=20)
+    hits, _ = await run_search(query=prefix, datasets=None, limit=20)
 
     results = []
     prefix_lower = prefix.lower()
@@ -1241,41 +1240,96 @@ async def run_search(
     query: str,
     datasets: Optional[List[str]],
     limit: int,
-    typeclass_filters: Optional[List[str]] = None
-):
+    typeclass_filters: Optional[List[str]] = None,
+    lookup: bool = False,
+) -> Tuple[List[Dict[str, Any]], Optional[bool]]:
+    """Return hits and the exact-match decision, or None for text searches."""
     endpoint = app.state.opensearch_url
     index = app.state.opensearch_index
 
     url = endpoint.rstrip("/") + "/_msearch"
 
-    payload = build_msearch_query(
-        q=query,
-        config=app.state.config,
-        total_limit=limit,
-        index=index,
-        typeclass_filters=typeclass_filters,
-        requested_datasets=datasets
-    )
+    # Reconciliation resolves URIs directly and tries identifiers before text.
+    # Other calls, such as entity suggestions, continue to use text search.
+    uri_lookup = lookup and is_uri_query(query)
+    if uri_lookup:
+        payload = build_uri_lookup_query(
+            uri=normalize_uri_query(query),
+            limit=limit,
+            index=index,
+            typeclass_filters=typeclass_filters,
+            requested_datasets=datasets,
+        )
+    elif lookup:
+        payload = build_identifier_lookup_query(
+            identifier=query,
+            config=app.state.config,
+            limit=limit,
+            index=index,
+            typeclass_filters=typeclass_filters,
+            requested_datasets=datasets,
+        )
+    else:
+        payload = build_msearch_query(
+            q=query,
+            config=app.state.config,
+            total_limit=limit,
+            index=index,
+            typeclass_filters=typeclass_filters,
+            requested_datasets=datasets
+        )
 
     headers = {"Content-Type": "application/x-ndjson"}
 
+    exact_lookup = lookup
     async with httpx.AsyncClient(timeout=30.0) as client:
         r = await client.post(url, content=payload, headers=headers)
         r.raise_for_status()
         raw = r.json()
 
+        # Only an identifier miss falls back to text; a missing URI stays missing.
+        if lookup and not uri_lookup and not any(
+            response.get("hits", {}).get("hits")
+            for response in raw.get("responses", [])
+        ):
+            payload = build_msearch_query(
+                q=query,
+                config=app.state.config,
+                total_limit=limit,
+                index=index,
+                typeclass_filters=typeclass_filters,
+                requested_datasets=datasets,
+            )
+            r = await client.post(url, content=payload, headers=headers)
+            r.raise_for_status()
+            raw = r.json()
+            exact_lookup = False
+
     hits = []
     for resp in raw.get("responses", []):
         hits.extend(resp.get("hits", {}).get("hits", []))
+
+    exact_match = None
+    if exact_lookup:
+        # Check the backend total before candidate filtering or result limits
+        responses = raw.get("responses", [])
+        exact_match = (
+            len(responses) == 1
+            and len(hits) == 1
+            and responses[0].get("hits", {}).get("total") == {"value": 1, "relation": "eq"}
+            and not responses[0].get("error")
+            and not responses[0].get("timed_out", False)
+            and not responses[0].get("_shards", {}).get("failed", 0)
+        )
 
     return [
         {
             "_id": h.get("_id"),
             "_score": h.get("_score", 0.0),
-            "_source": h.get("_source", {})
+            "_source": h.get("_source", {}),
         }
         for h in hits
-    ]
+    ], exact_match
 
 
 @app.post("/search")
