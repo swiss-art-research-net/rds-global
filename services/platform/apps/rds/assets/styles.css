@@ -38,6 +38,9 @@
   color: #000000;
   text-decoration: none;
 }
+.nav-bar .rs-header-short-title {
+  display: none;
+}
 .nav-bar .rds-nav {
   display: flex;
   align-items: center;
@@ -71,6 +74,13 @@
   }
   .nav-bar .rs-header-logo {
     display: flex;
+    align-items: center;
+  }
+  .nav-bar .rs-header-full-title {
+    display: none;
+  }
+  .nav-bar .rs-header-short-title {
+    display: inline;
   }
   .nav-bar .collapse.navbar-collapse {
     display: flex !important;
