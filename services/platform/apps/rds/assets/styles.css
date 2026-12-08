@@ -1217,19 +1217,25 @@ ol.page-breadcrumb {
 .search-meta-sep {
   color: #5F5F5F;
 }
-.search-meta-group {
+.search-meta-group,
+.search-meta-clear-filters {
   position: relative;
+}
+@media (min-width: 768px) {
+  .search-meta-group::before,
+  .search-meta-clear-filters::before {
+    content: '|';
+    position: absolute;
+    left: -16px;
+    color: #5F5F5F;
+  }
+}
+.search-meta-group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   flex: 0 1 auto;
-}
-.search-meta-group::before {
-  content: '|';
-  position: absolute;
-  left: -16px;
-  color: #5F5F5F;
 }
 .search-meta-group .search-meta-sep {
   display: none;
@@ -1246,6 +1252,22 @@ ol.page-breadcrumb {
 .search-meta-group .rds-item-truncate-toggle {
   margin: 0;
   text-decoration: underline;
+}
+.search-meta-clear-filters {
+  display: none;
+  justify-self: start;
+}
+.search-meta-clear-filters button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.search-meta-group ~ .search-meta-clear-filters {
+  display: inline-flex;
 }
 rds-filter-selection {
   display: inline-flex;
@@ -1277,9 +1299,6 @@ rds-filter-selection {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 6px;
-  }
-  .search-meta-left .search-meta-group::before {
-    display: none;
   }
 }
 .rds-badge {
