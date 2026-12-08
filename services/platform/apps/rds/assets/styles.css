@@ -1537,6 +1537,9 @@ rds-copy-popover > .rds-copy-trigger[aria-expanded='true'] {
   color: #000000;
   cursor: pointer;
 }
+.rds-item-truncate-toggle[hidden] {
+  display: none;
+}
 .rds-item-truncate-toggle::before {
   content: '';
   width: 17px;

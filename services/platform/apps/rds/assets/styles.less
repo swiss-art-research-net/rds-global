@@ -640,6 +640,10 @@ rds-copy-popover {
   color: @col-black;
   cursor: pointer;
 
+  &[hidden] {
+    display: none;
+  }
+
   &::before {
     content: '';
     width:17px;
