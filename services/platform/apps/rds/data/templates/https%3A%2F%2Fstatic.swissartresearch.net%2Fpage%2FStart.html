@@ -11,8 +11,7 @@
     relations='[[> partial:searchRelations]]'
   >
     <semantic-query
-      query='SELECT ?dataset ?selectedDataset ?datasetLabel ?datasetFullName WHERE {
-        BIND("[[urlParam "dataset"]]" AS ?selectedDataset)
+      query='SELECT ?dataset ?datasetLabel ?datasetFullName ?placeholderType ?placeholderDataset WHERE {
         {
           BIND("" AS ?dataset)
           BIND("All" AS ?datasetLabel)
@@ -28,6 +27,8 @@
             FILTER(?dataset != "wikidata")
           }
         }
+        BIND(REPLACE("[[urlParam "type"]]", ", *", ", ") AS ?placeholderType)
+        BIND(REPLACE("[[urlParam "dataset"]]", ", *", ", ") AS ?placeholderDataset)
         BIND(IF(?dataset = "", 0, 1) AS ?sort)
       }
       ORDER BY ?sort ?datasetLabel'
@@ -42,7 +43,7 @@
                 class="keyword-search-search-input"
                 min-search-term-length='3' debounce='600' tokenize-lucene-query='false'
                 domain='<http://schema.swissartresearch.net/ontology/rds#Entity>'
-                placeholder="Search for [[#if (urlParam 'type')]][[urlParam 'type']][[else]]all[[/if]] entities [[#if (urlParam 'dataset')]]in [[urlParam 'dataset']][[/if]]..."
+                placeholder="Search for [[#if (urlParam 'type')]]{{bindings.0.placeholderType.value}}[[else]]all[[/if]] entities [[#if (urlParam 'dataset')]]in {{bindings.0.placeholderDataset.value}}[[/if]]..."
                 query='SELECT DISTINCT ?subject WHERE {
                   SERVICE <http://platform:8080/sparql?repository=opensearch> {
                     ?query os:searchTerm ?__token__ ;
