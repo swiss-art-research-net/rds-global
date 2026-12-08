@@ -77,7 +77,10 @@
   position: relative;
   display: block;
   flex-shrink: 0;
-  padding: 14px 20px;
+  padding-top: 14px;
+}
+
+.detail-panel-graph:not(.is-closed) {
   border-bottom: 1px solid @col-black;
 }
 
@@ -120,8 +123,9 @@
 }
 
 .detail-panel-graph-badges {
-  min-height: 25px;
-  padding-right: 40px;
+  min-height: 40px;
+  padding: 0 60px 14px 20px;
+  border-bottom: 1px solid @col-black;
 
   &[hidden] {
     display: none;
