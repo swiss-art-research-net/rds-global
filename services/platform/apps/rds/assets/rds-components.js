@@ -199,6 +199,11 @@ function clearSelectedRecord() {
   document.querySelector('.single-row.is-selected')?.classList.remove('is-selected');
 }
 
+document.addEventListener('input', event => {
+  if (!event.target.matches?.('.page-resulttable .keyword-search input')) return;
+  event.target.closest('.page-resulttable').querySelector('.detail-close')?.click();
+});
+
 class RdsRecordSelect extends HTMLElement {
   connectedCallback() {
     if (this._row) return;
