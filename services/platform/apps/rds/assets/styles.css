@@ -1332,9 +1332,6 @@ rds-copy-popover > .rds-badge[aria-expanded='true'] {
 rds-copy-popover > .rds-copy-trigger {
   word-break: break-all;
   cursor: pointer;
-}
-rds-copy-popover > .rds-copy-trigger:hover,
-rds-copy-popover > .rds-copy-trigger:focus-visible {
   text-decoration: underline;
 }
 rds-copy-popover > .rds-copy-trigger[aria-expanded='true'] {
