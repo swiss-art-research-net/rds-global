@@ -26,32 +26,32 @@
       {{/if}}
     </template>
   </mp-event-target-template-render>
-  <div class="detail-panel-graph" hidden>
-    <rds-panel-graph hidden></rds-panel-graph>
-    <button type="button" class="detail-panel-graph-toggle" aria-label="Graph" aria-expanded="true">
-      <svg width="17" height="10" viewBox="0 0 24 14" aria-hidden="true">
-        <polyline points="2,2 12,12 22,2" fill="none" stroke="currentColor" stroke-width="1.6"/>
-      </svg>
-    </button>
-    <div class="detail-panel-graph-badges">
-      <mp-event-target-template-render id="detail-panel-graph-badges" template="{{> detail-panel-graph-badges}}">
-        <template id="detail-panel-graph-badges">
-          <div class="detail-panel-graph-badge-list">
-            {{#each rows}}
-              <button type="button" class="rds-badge" data-ds="{{dataset.value}}" data-uri="{{subject.value}}" aria-label="Show {{dataset.value}} record {{prefLabel.value}}">
-                <rds-dataset-label key="{{dataset.value}}"></rds-dataset-label>
-              </button>
-            {{/each}}
-          </div>
-        </template>
-      </mp-event-target-template-render>
-    </div>
-    <div class="detail-panel-graph-map">
-      [[> partial:groupLinkMap]]
-    </div>
-    <span class="rds-link-map-events" hidden></span>
-  </div>
   <div class="detail-panel-content">
+    <div class="detail-panel-graph" hidden>
+      <rds-panel-graph hidden></rds-panel-graph>
+      <button type="button" class="detail-panel-graph-toggle" aria-label="Graph" aria-expanded="true">
+        <svg width="17" height="10" viewBox="0 0 24 14" aria-hidden="true">
+          <polyline points="2,2 12,12 22,2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+      </button>
+      <div class="detail-panel-graph-badges">
+        <mp-event-target-template-render id="detail-panel-graph-badges" template="{{> detail-panel-graph-badges}}">
+          <template id="detail-panel-graph-badges">
+            <div class="detail-panel-graph-badge-list">
+              {{#each rows}}
+                <button type="button" class="rds-badge" data-ds="{{dataset.value}}" data-uri="{{subject.value}}" aria-label="Show {{dataset.value}} record {{prefLabel.value}}">
+                  <rds-dataset-label key="{{dataset.value}}"></rds-dataset-label>
+                </button>
+              {{/each}}
+            </div>
+          </template>
+        </mp-event-target-template-render>
+      </div>
+      <div class="detail-panel-graph-map">
+        [[> partial:groupLinkMap]]
+      </div>
+      <span class="rds-link-map-events" hidden></span>
+    </div>
     <mp-event-target-template-render id="detail-panel-content" template="{{> detail-panel-content}}">
       <template id="detail-panel-content">
         {{#if subjectUri}}
