@@ -1598,6 +1598,9 @@ td[role="cell"]:empty {
   width: 0;
 }
 /* facets */
+.facets-col .facet {
+  border-right: 0;
+}
 .show-facet-button__hide {
   left: 0;
 }
@@ -1611,7 +1614,6 @@ td[role="cell"]:empty {
   gap: 12px;
   padding: 12px 0;
   margin: 0;
-  margin-top: 26px;
   background: #ECF0F3;
   border: 0;
   color: #000000;
@@ -1631,7 +1633,7 @@ td[role="cell"]:empty {
   margin-right: 5px;
 }
 .show-facet-button::after {
-  content: "Filters";
+  content: "Facets";
   display: block;
   color: #000000;
   font-family: 'Familjen Grotesk', Arial, sans-serif;
@@ -1695,7 +1697,6 @@ rds-text-truncate.is-expanded .rds-text-truncate-text {
     gap: 16px;
   }
   .facets-col .facet {
-    border-right: 0;
     padding-right: 0;
   }
   .facets-col .facet-relations {
@@ -1728,6 +1729,9 @@ rds-text-truncate.is-expanded .rds-text-truncate-text {
   }
 }
 @media (min-width: 768px) {
+  .facets-col .semantic-facet-holder {
+    margin-top: 26px;
+  }
   body,
   .rs-application,
   .detail-panel-content {

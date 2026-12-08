@@ -716,6 +716,10 @@ td[role="cell"]:empty {
 
 /* facets */
 
+.facets-col .facet {
+  border-right: 0;
+}
+
  .show-facet-button__hide {
     left: 0;
   }
@@ -730,7 +734,6 @@ td[role="cell"]:empty {
   gap: 12px;
   padding: 12px 0;
   margin: 0;
-  margin-top: 26px;
   background: @col-highlight;
   border: 0;
   color: @col-black;
@@ -752,7 +755,7 @@ td[role="cell"]:empty {
   }
 
   &::after {
-    content: "Filters";
+    content: "Facets";
     display: block;
     color: @col-black;
     font-family: @font-body;
@@ -830,7 +833,6 @@ rds-text-truncate.is-expanded .rds-text-truncate-text {
   }
 
   .facets-col .facet {
-    border-right: 0;
     padding-right: 0;
   }
 
@@ -869,6 +871,10 @@ rds-text-truncate.is-expanded .rds-text-truncate-text {
 }
 
 @media (min-width: 768px) {
+  .facets-col .semantic-facet-holder {
+    margin-top: 26px;
+  }
+
   body,
   .rs-application,
   .detail-panel-content {
