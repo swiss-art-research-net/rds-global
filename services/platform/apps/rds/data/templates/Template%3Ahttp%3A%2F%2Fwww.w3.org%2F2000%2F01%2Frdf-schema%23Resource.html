@@ -44,6 +44,13 @@
             <div class="resource-layout">
               <main class="resource-main">
                 [[> resource-general]]
+                <semantic-query
+                  query='[[> partial:queryUlan subject=this agentPage=true]]'
+                  template="{{> overview-fields}}"
+                  no-result-template=""
+                >
+                  [[> overviewFieldsTemplate]]
+                </semantic-query>
               </main>
             </div>
           </template>
@@ -274,17 +281,7 @@
       <div class="detail-panel-section">
         <div class="detail-section-title">Source data</div>
         {{#each bindings}}
-          <div class="detail-row">
-            <span class="detail-property">{{field.value}}</span>
-            <rds-text-truncate
-              class="detail-value"
-              lines="3"
-              show-more-label="Show more"
-              show-less-label="Show less"
-            >
-              {{value.value}}
-            </rds-text-truncate>
-          </div>
+          [[> partial:sourceFieldRow]]
         {{/each}}
       </div>
     {{/if}}
@@ -300,7 +297,10 @@
     auto-zoom=true
     settings=nostats
     iri='[[this]]'
-    provider-settings='{"filterTypePattern": "?inst a ?instType. ?instType rdfs:subClassOf ?class"}'
+    provider-settings='{
+      "filterTypePattern": "?inst a ?class",
+      "elementInfoQuery": "PREFIX ontodia: <https://ontodia.org/context/v1.json/> CONSTRUCT { ?inst ontodia:type ?class . ?inst ontodia:label ?label . ?inst ?propType ?propValue . } WHERE { { VALUES (?inst) { ${ids} } ?inst a ?class } UNION { VALUES (?inst) { ${ids} } ?inst ${dataLabelProperty} ?label } UNION { VALUES (?inst) { ${ids} } ${propertyConfigurations} FILTER(isLiteral(?propValue)) } }"
+    }'
   ></ontodia>
 [[/inline]]
 

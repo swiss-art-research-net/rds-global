@@ -199,6 +199,11 @@ function clearSelectedRecord() {
   document.querySelector('.single-row.is-selected')?.classList.remove('is-selected');
 }
 
+document.addEventListener('input', event => {
+  if (!event.target.matches?.('.page-resulttable .keyword-search input')) return;
+  event.target.closest('.page-resulttable').querySelector('.detail-close')?.click();
+});
+
 class RdsRecordSelect extends HTMLElement {
   connectedCallback() {
     if (this._row) return;
@@ -393,7 +398,7 @@ const RDS_ACTION_ICONS = {
   close: '<svg width="10" height="10" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M18.4985 0L10.0005 8.49798L1.50255 0L0 1.50202L8.49851 10L0 18.498L1.50255 20L10.0005 11.502L18.4985 20L20.0011 18.498L11.5025 10L20.0011 1.50202L18.4985 0Z" fill="currentColor"/></svg>'
 };
 
-const RDS_POPOVER_LEAVE_DELAY = 400;
+const RDS_POPOVER_LEAVE_DELAY = 150;
 
 class RdsCopyPopover extends HTMLElement {
   static active = null;
@@ -418,10 +423,16 @@ class RdsCopyPopover extends HTMLElement {
     this._trigger.setAttribute('aria-expanded', 'false');
     this._trigger.addEventListener('click', event => {
       event.stopPropagation();
-      this._toggle(event.detail === 0);
+      const byKeyboard = event.detail === 0;
+      if (byKeyboard || (event.pointerType || rdsLastPointerType) !== 'mouse') {
+        this._toggle(byKeyboard);
+      }
     });
     this._trigger.addEventListener('keydown', event => this._handleTriggerKeydown(event));
-    this._trigger.addEventListener('pointerenter', () => this._cancelLeaveClose());
+    this._trigger.addEventListener('pointerenter', event => {
+      this._cancelLeaveClose();
+      if (event.pointerType === 'mouse' && !this._isOpen()) this.open();
+    });
     this._trigger.addEventListener('pointerleave', event => this._scheduleLeaveClose(event));
   }
 
@@ -952,7 +963,7 @@ class RdsPanelGraph extends HTMLElement {
   connectedCallback() {
     if (this._initialized) return;
     this._initialized = true;
-    this._expanded = false;
+    this._expanded = true;
     this._records = new Map();
     this._root = this.closest('.detail-panel-graph');
     this._panel = this.closest('.detail-panel');
@@ -1043,7 +1054,6 @@ class RdsPanelGraph extends HTMLElement {
     this._root.hidden = !this._current || this._memberCount <= 1;
     this._root.classList.toggle('is-closed', !this._expanded);
     this._root.querySelector('.detail-panel-graph-toggle').setAttribute('aria-expanded', String(this._expanded));
-    this._root.querySelector('.detail-panel-graph-badges').hidden = this._expanded;
     this._updateBadges();
     this._renderGraphState();
     if (this._current && this._memberCount > 1 && this._expanded) {
