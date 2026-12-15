@@ -521,10 +521,30 @@ async def get_manifest(request: Request):
         view_url = f"{platform_host_name.strip().rstrip('/')}/resource/?uri={{{{id}}}}"
     else:
         view_url = "https://rds.swissartresearch.net/resource/?uri={{id}}"
-    
+
+    datasets = []
+    for dataset_id in resolve_dataset_names(app.state.config):
+        dataset = app.state.config["datasets"][dataset_id]
+        if not isinstance(dataset, dict):
+            raise HTTPException(
+                status_code=500,
+                detail=f"OpenSearch connector misconfiguration: dataset '{dataset_id}' must be an object.",
+            )
+        entry = {"id": dataset_id}
+        description = dataset.get("description")
+        if description is not None:
+            if not isinstance(description, dict) or not isinstance(description.get("brief"), str) or not description["brief"].strip():
+                raise HTTPException(
+                    status_code=500,
+                    detail=f"OpenSearch connector misconfiguration: dataset '{dataset_id}' must have a valid brief description.",
+                )
+            entry["name"] = description["brief"]
+        datasets.append(entry)
+
     return {
         "versions": ["0.2"],
         "name": "RDS Reconciliation Service",
+        "datasets": datasets,
         "identifierSpace": "https://rds.swissartresearch.net/resource/",
         "schemaSpace": "http://schema.swissartresearch.net/ontology/rds#",
 
